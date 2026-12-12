@@ -1,18 +1,20 @@
 
 import time
 import logging
+import os
 
 from extract import extract_crypto_data, save_raw_payload
 from transform import build_cleaned_dataframe
-from load import load_coingecko_data
-from validate import run_post_load_validations
-
+from init_postgres import initialize_database
+from load_postgres import load_coingecko_data
+from validate_postgres import run_post_load_validations
 
 # --- CONFIGURATION ---
-DB_PATH = "crypto_vault.db"
 
+DB_NAME = os.getenv("POSTGRES_DB", "crypto_db")
 
 # --- LOGGING ---
+
 logging.basicConfig(
     filename="pipeline.log",
     level=logging.INFO,
@@ -20,7 +22,6 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(__name__)
-
 
 def run_pipeline():
 
@@ -30,17 +31,27 @@ def run_pipeline():
 
     try:
 
+        # STEP 0: INITIALIZE DATABASE
+
+        logger.info("STEP 0: INITIALIZE DATABASE")
+
+        initialize_database()
+
         # STEP 1: EXTRACT
+
         logger.info("STEP 1: EXTRACT")
 
         raw_data = extract_crypto_data()
 
         if not raw_data:
-            raise ValueError("No data received from CoinGecko.")
+            raise ValueError(
+                "No data received from CoinGecko."
+            )
 
         save_raw_payload(raw_data)
 
         # STEP 2: TRANSFORM
+
         logger.info("STEP 2: TRANSFORM")
 
         clean_df = build_cleaned_dataframe(raw_data)
@@ -56,6 +67,7 @@ def run_pipeline():
         print(clean_df.head())
 
         # STEP 3: PREPARE RECORDS
+
         logger.info("STEP 3: PREPARING RECORDS")
 
         records = [
@@ -74,16 +86,19 @@ def run_pipeline():
         ]
 
         # STEP 4: LOAD
+
         logger.info("STEP 4: LOAD")
 
-        load_coingecko_data(records, DB_PATH)
+        load_coingecko_data(records)
 
         # STEP 5: VALIDATE
+
         logger.info("STEP 5: VALIDATE")
 
-        run_post_load_validations(DB_PATH)
+        run_post_load_validations()
 
         # FINAL SUMMARY
+
         duration = time.perf_counter() - start_time
 
         logger.info("========== ETL PIPELINE SUCCESS ==========")
@@ -93,7 +108,7 @@ def run_pipeline():
         print("\n========== ETL PIPELINE SUCCESS ==========")
         print(f"Records processed: {len(records)}")
         print(f"Execution time: {duration:.2f} seconds")
-        print(f"Database: {DB_PATH}")
+        print(f"Database: PostgreSQL ({DB_NAME})")
         print("==========================================")
 
     except Exception:
@@ -104,7 +119,5 @@ def run_pipeline():
 
         raise
 
-
 if __name__ == "__main__":
     run_pipeline()
-

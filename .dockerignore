@@ -1,0 +1,36 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and raw data
+*.log
+data/raw/
+
+# Airflow environment
+airflow/
+
+# Duplicate repository
+crypto-etl-pipeline/
+
+# IDE files
+.vscode/
+.idea/

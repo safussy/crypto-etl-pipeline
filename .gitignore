@@ -1,5 +1,4 @@
-
-# Python virtual environment
+# Python virtual environments
 venv/
 .venv/
 
@@ -15,9 +14,25 @@ __pycache__/
 
 # Logs
 *.log
+/airflow/logs/
 
 # Raw API data
 data/raw/
 
-# Environment variables
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Generated Airflow configuration
+/airflow/config/airflow.cfg
+/airflow/airflow.cfg
+
+# Duplicate local repository
+/crypto-etl-pipeline/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
