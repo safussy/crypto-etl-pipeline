@@ -36,3 +36,8 @@ data/raw/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Analytical database files
+data/*.duckdb
+data/*.duckdb.wal
+data/*.parquet
