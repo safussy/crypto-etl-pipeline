@@ -51,3 +51,25 @@ its latest available price record at extraction time.
 - No negative prices.
 - Six missing values in price_change_24h_pct.
 - Missing optional values are preserved, not replaced with zero.
+
+
+## 5. Investigation of Missing Values
+
+Six NULL values were identified in the
+`price_change_24h_pct` column of
+`raw_crypto_price_history`.
+
+All six records belong to:
+
+- Coin ID: figure-heloc
+- Symbol: FIGR_HELOC
+- Snapshot IDs: 19, 29, 39, 89, 99, 109
+
+The missing values were preserved.
+
+No replacement with zero or deletion was performed,
+because missing data must not be confused with a
+real price change of zero.
+
+The exact cause of the missing values has not been
+established.
